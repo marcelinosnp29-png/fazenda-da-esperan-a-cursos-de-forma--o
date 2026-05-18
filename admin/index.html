@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - Fazenda da Esperança Cursos de Formação</title>
+    <style>
+        /* Reset básico para garantir consistência */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Estilos para o corpo da página (dark mode profissional) */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: #1a202c; /* Fundo muito escuro */
+            color: #e2e8f0; /* Texto claro padrão */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Ocupa a altura total da viewport */
+            padding: 20px; /* Espaçamento interno para telas menores */
+        }
+
+        /* Estilos para o card de login central */
+        .login-card {
+            background-color: #2d3748; /* Fundo do card ligeiramente mais claro que o body */
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); /* Sombra escura e profunda */
+            width: 100%;
+            max-width: 400px; /* Largura máxima para o card */
+            text-align: center;
+        }
+
+        /* Estilos para o título do painel */
+        .login-card h2 {
+            color: #ffffff; /* Título branco */
+            margin-bottom: 10px;
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        /* Estilos para o subtítulo/nome da instituição */
+        .login-card p.institution-name {
+            color: #a0aec0; /* Cor de texto secundária */
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        /* Estilos para grupos de formulário (label + input) */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block; /* Garante que a label ocupe sua própria linha */
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: #a0aec0; /* Cor da label */
+        }
+
+        /* Estilos para campos de input (email e senha) */
+        .form-group input[type="email"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #4a5568; /* Borda escura */
+            border-radius: 6px;
+            background-color: #4a5568; /* Fundo do input */
+            color: #e2e8f0; /* Texto do input */
+            font-size: 1em;
+            outline: none; /* Remove o contorno padrão do navegador */
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out; /* Transição suave */
+        }
+
+        .form-group input[type="email"]:focus,
+        .form-group input[type="password"]:focus {
+            border-color: #2563eb; /* Cor de destaque no foco */
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.5); /* Sombra de foco com transparência */
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0; /* Cor do placeholder */
+        }
+
+        /* Estilos para o botão de submit */
+        .btn-submit {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #2563eb; /* Cor de destaque */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8; /* Cor de destaque mais escura no hover */
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4); /* Sombra no hover */
+        }
+
+        /* Estilos para a mensagem de erro */
+        #erro-login {
+            color: #ef4444; /* Vermelho para erro */
+            margin-top: 20px;
+            margin-bottom: 15px; /* Adiciona um pequeno espaçamento antes do botão */
+            font-size: 0.9em;
+            display: none; /* Escondido por padrão, será exibido via JavaScript */
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>Painel Admin</h2>
+        <p class="institution-name">Fazenda da Esperança Cursos de Formação</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" placeholder="********" required>
+            </div>
+            <p id="erro-login"></p> <!-- Mensagem de erro será exibida aqui -->
+            <button type="submit" class="btn-submit">Entrar</button>
+        </form>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Configurações do Supabase (SUBSTITUA PELAS SUAS PRÓPRIAS CREDENCIAIS)
+        const SUPABASE_URL = 'COLE_SUA_URL';
+        const SUPABASE_KEY = 'COLE_SUA_CHAVE';
+
+        // Inicializa o cliente Supabase
+        // A função `createClient` é geralmente globalmente disponível após o script CDN
+        const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const loginForm = document.getElementById('loginForm');
+        const erroLogin = document.getElementById('erro-login');
+
+        // Função para verificar se o usuário já está logado
+        async function checkSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                // Se já houver uma sessão ativa, redireciona para o dashboard
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // Executa a verificação de sessão assim que o DOM estiver completamente carregado
+        document.addEventListener('DOMContentLoaded', checkSession);
+
+        // Adiciona um listener para o evento de submit do formulário de login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Previne o comportamento padrão de recarregar a página
+
+            erroLogin.style.display = 'none'; // Esconde mensagens de erro anteriores
+            erroLogin.textContent = ''; // Limpa o texto do erro
+
+            const email = loginForm.email.value;
+            const password = loginForm.password.value;
+
+            // Tenta fazer login com e-mail e senha usando o Supabase
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password,
+            });
+
+            if (error) {
+                // Se houver um erro no login, exibe a mensagem de erro
+                erroLogin.textContent = `Erro ao fazer login: ${error.message}`;
+                erroLogin.style.display = 'block';
+            } else {
+                // Se o login for bem-sucedido e houver um usuário retornado
+                if (data.user) {
+                    window.location.href = 'dashboard.html'; // Redireciona para o dashboard
+                } else {
+                    // Caso raro onde não há erro, mas também não há usuário (ex: e-mail não confirmado ou problema interno)
+                    erroLogin.textContent = 'Ocorreu um erro inesperado. Por favor, verifique suas credenciais e tente novamente.';
+                    erroLogin.style.display = 'block';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
