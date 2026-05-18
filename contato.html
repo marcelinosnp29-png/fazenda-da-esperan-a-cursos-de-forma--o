@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fale Conosco - Fazenda da Esperança Cursos de Formação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cor-primaria: #2563eb;
+            --cor-secundaria: #0ea5e9;
+            --cor-texto: #333;
+            --cor-fundo: #f8fafc;
+            --cor-clara: #ffffff;
+            --cor-borda: #e2e8f0;
+            --font-principal: 'Roboto', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-principal);
+            line-height: 1.6;
+            color: var(--cor-texto);
+            background-color: var(--cor-fundo);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--cor-clara);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--cor-primaria);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--cor-texto);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: var(--cor-primaria);
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 1.8rem;
+            color: var(--cor-primaria);
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            padding: 2rem 0;
+        }
+
+        .hero-contact {
+            background: linear-gradient(135deg, var(--cor-primaria), var(--cor-secundaria));
+            color: var(--cor-clara);
+            padding: 4rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-contact h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero-contact p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .contact-form-section,
+        .contact-info-section {
+            background-color: var(--cor-clara);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .contact-form-section h2,
+        .contact-info-section h2 {
+            color: var(--cor-primaria);
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--cor-texto);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--cor-borda);
+            border-radius: 4px;
+            font-family: var(--font-principal);
+            font-size: 1rem;
+            color: var(--cor-texto);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            display: inline-block;
+            background-color: var(--cor-primaria);
+            color: var(--cor-clara);
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--cor-secundaria);
+            transform: translateY(-2px);
+        }
+
+        .contact-info-section p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .contact-info-section strong {
+            color: var(--cor-primaria);
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 2rem;
+            border: 1px solid var(--cor-borda);
+        }
+
+        .map-placeholder iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* Floating WhatsApp Button */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 30px;
+            right: 30px;
+            background-color: #25D366;
+            color: var(--cor-clara);
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+        }
+
+        /* LGPD Banner */
+        .lgpd-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: var(--cor-clara);
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            z-index: 1000;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .lgpd-banner a {
+            color: var(--cor-secundaria);
+            text-decoration: underline;
+        }
+
+        .lgpd-banner button {
+            background-color: var(--cor-primaria);
+            color: var(--cor-clara);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .lgpd-banner button:hover {
+            background-color: var(--cor-secundaria);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--cor-primaria);
+            color: var(--cor-clara);
+            padding: 3rem 0;
+            text-align: center;
+            margin-top: auto; /* Pushes footer to the bottom */
+        }
+
+        .footer .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--cor-clara);
+            text-decoration: none;
+            margin-bottom: 1rem;
+        }
+
+        .footer-nav {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-nav a {
+            text-decoration: none;
+            color: var(--cor-clara);
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+
+        .footer-nav a:hover {
+            color: var(--cor-secundaria);
+        }
+
+        .footer-contact-info p {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-social-links {
+            margin-top: 1rem;
+        }
+
+        .footer-social-links a {
+            color: var(--cor-clara);
+            font-size: 1.5rem;
+            margin: 0 0.8rem;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-social-links a:hover {
+            color: var(--cor-secundaria);
+        }
+
+        .footer-copyright {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 70px; /* Adjust based on header height */
+                left: 0;
+                width: 100%;
+                background-color: var(--cor-clara);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                padding: 1rem 0;
+                border-top: 1px solid var(--cor-borda);
+            }
+
+            .nav-menu.open {
+                display: flex;
+            }
+
+            .nav-menu li {
+                text-align: center;
+                margin: 0.5rem 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-contact h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero-contact p {
+                font-size: 1rem;
+            }
+
+            .contact-form-section,
+            .contact-info-section {
+                padding: 1.5rem;
+            }
+
+            .contact-form-section h2,
+            .contact-info-section h2 {
+                font-size: 1.8rem;
+            }
+
+            .lgpd-banner {
+                flex-direction: column;
+                gap: 0.5rem;
+                padding: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .footer-nav {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+        }
+    </style>
+    <!-- Font Awesome for icons (hamburger, WhatsApp, social media) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuMW+2r/gW+L+2dG1sV2Pj/nB6a9ZJz0i/t+Q+I/e5w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+
+    <!-- Header Sticky -->
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">Fazenda da Esperança</a>
+            <nav>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="#">Cursos</a></li>
+                    <li><a href="#">Sobre Nós</a></li>
+                    <li><a href="fale-conosco.html" class="active">Fale Conosco</a></li>
+                </ul>
+                <div class="hamburger" id="hamburger">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-contact">
+            <div class="container">
+                <h1>Fale Conosco</h1>
+                <p>Estamos aqui para ajudar! Entre em contato conosco para tirar suas dúvidas, obter suporte ou saber mais sobre nossos cursos.</p>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="contact-grid">
+                <div class="contact-form-section">
+                    <h2>Envie-nos uma Mensagem</h2>
+                    <form id="contactForm" action="#" method="POST">
+                        <div class="form-group">
+                            <label for="nome">Nome Completo</label>
+                            <input type="text" id="nome" name="nome" placeholder="Seu nome" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" name="email" placeholder="seu.email@exemplo.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="telefone">Telefone</label>
+                            <input type="tel" id="telefone" name="telefone" placeholder="(DD) 9XXXX-XXXX" pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="assunto">Assunto</label>
+                            <input type="text" id="assunto" name="assunto" placeholder="Assunto da mensagem" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mensagem">Mensagem</label>
+                            <textarea id="mensagem" name="mensagem" placeholder="Sua mensagem..." rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">Enviar Mensagem</button>
+                    </form>
+                    <!-- A lógica de envio para Supabase seria implementada aqui via JavaScript, interceptando o submit do formulário. -->
+                    <!-- Exemplo de como o JS poderia pegar os dados:
+                    document.getElementById('contactForm').addEventListener('submit', async (event) => {
+                        event.preventDefault();
+                        const formData = new FormData(event.target);
+                        const data = Object.fromEntries(formData.entries());
+                        // Aqui você faria a chamada à API do Supabase
+                        // Ex: const { data, error } = await supabase.from('leads').insert([data]);
+                        console.log('Dados do formulário para Supabase:', data);
+                        alert('Mensagem enviada com sucesso! Em breve entraremos em contato.');
+                        event.target.reset();
+                    });
+                    -->
+                </div>
+
+                <div class="contact-info-section">
+                    <h2>Nossos Contatos</h2>
+                    <p><strong>Telefone:</strong> <a href="tel:+551133334444" style="color: inherit; text-decoration: none;">+55 (11) 3333-4444</a></p>
+                    <p><strong>E-mail:</strong> <a href="mailto:contato@fazendaesperanca.com.br" style="color: inherit; text-decoration: none;">contato@fazendaesperanca.com.br</a></p>
+                    <p><strong>WhatsApp:</strong> <a href="https://wa.me/5511999999999" target="_blank" style="color: inherit; text-decoration: none;">+55 (11) 99999-9999</a></p>
+
+                    <h2 style="margin-top: 2rem;">Horário de Atendimento</h2>
+                    <p>Segunda a Sexta-feira: <strong>08:00h às 18:00h</strong></p>
+                    <p>Sábados: <strong>09:00h às 13:00h</strong></p>
+                    <p>Domingos e Feriados: <strong>Fechado</strong></p>
+
+                    <h2 style="margin-top: 2rem;">Nossa Localização</h2>
+                    <p>Rua da Esperança, 123 - Bairro da Paz</p>
+                    <p>São Paulo, SP - CEP 01000-000</p>
+                    <div class="map-placeholder">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.070669168936!2d-46.63465368447012!3d-23.56637386762369!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59a857053e1f%3A0x868b7d4d4205f4e!2sPra%C3%A7a%20da%20S%C3%A9!5e0!3m2!1spt-BR!2sbr!4v1678901234567!5m2!1spt-BR!2sbr" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/5511999999999" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- LGPD Banner -->
+    <div class="lgpd-banner" id="lgpd-banner">
+        <p>Utilizamos cookies para melhorar sua experiência. Ao continuar navegando, você concorda com nossa <a href="#" style="color: var(--cor-secundaria);">Política de Privacidade</a>.</p>
+        <button onclick="document.getElementById('lgpd-banner').style.display='none';">Aceitar</button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <a href="index.html" class="footer-logo">Fazenda da Esperança</a>
+            <nav>
+                <ul class="footer-nav">
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="#">Cursos</a></li>
+                    <li><a href="#">Sobre Nós</a></li>
+                    <li><a href="fale-conosco.html">Fale Conosco</a></li>
+                    <li><a href="#">Termos de Uso</a></li>
+                    <li><a href="#">Política de Privacidade</a></li>
+                </ul>
+            </nav>
+            <div class="footer-contact-info">
+                <p>Endereço: Rua da Esperança, 123 - São Paulo, SP</p>
+                <p>Telefone: +55 (11) 3333-4444</p>
+                <p>E-mail: contato@fazendaesperanca.com.br</p>
+            </div>
+            <div class="footer-social-links">
+                <a href="#" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" target="_blank" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="#" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+            <p class="footer-copyright">&copy; 2023 Fazenda da Esperança Cursos de Formação. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // JavaScript for Hamburger Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('navMenu');
+
+        hamburger.addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+        });
+
+        // Close menu when a link is clicked (for single-page navigation or small screens)
+        document.querySelectorAll('#navMenu a').forEach(item => {
+            item.addEventListener('click', () => {
+                navMenu.classList.remove('open');
+            });
+        });
+
+        // Optional: Hide LGPD banner if already accepted (using localStorage)
+        document.addEventListener('DOMContentLoaded', () => {
+            const lgpdBanner = document.getElementById('lgpd-banner');
+            if (localStorage.getItem('lgpd_accepted') === 'true') {
+                lgpdBanner.style.display = 'none';
+            }
+
+            const acceptButton = lgpdBanner.querySelector('button');
+            acceptButton.addEventListener('click', () => {
+                localStorage.setItem('lgpd_accepted', 'true');
+                lgpdBanner.style.display = 'none';
+            });
+        });
+    </script>
+
+</body>
+</html>
