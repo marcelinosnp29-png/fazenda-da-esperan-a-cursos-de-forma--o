@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Fazenda da Esperança - Usuários</title>
+    <!-- Estilos básicos para o layout e componentes -->
+    <style>
+        /* Reset e Estilos Gerais */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            display: flex; /* Para layout de sidebar e conteúdo principal */
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50; /* Azul escuro */
+            color: #ecf0f1;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            flex-shrink: 0; /* Impede que a sidebar encolha */
+        }
+        .sidebar h2 {
+            text-align: center;
+            color: #3498db; /* Azul de destaque */
+            margin-bottom: 30px;
+            font-size: 1.5em;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar ul li {
+            margin-bottom: 10px;
+        }
+        .sidebar ul li a {
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 12px 15px;
+            display: block;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, border-left 0.3s ease;
+        }
+        .sidebar ul li a:hover,
+        .sidebar ul li a.active {
+            background-color: #34495e; /* Azul escuro mais claro */
+            border-left: 4px solid #3498db;
+        }
+        .sidebar ul li a.active {
+            font-weight: bold;
+        }
+
+        /* Área de Conteúdo Principal */
+        .main-content {
+            flex-grow: 1; /* Permite que o conteúdo principal ocupe o espaço restante */
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .header h1 {
+            color: #333;
+            margin: 0;
+            font-size: 2.2em;
+        }
+
+        /* Botões */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+        .btn-primary {
+            background-color: #3498db; /* Azul */
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-edit {
+            background-color: #2ecc71; /* Verde */
+            color: white;
+            padding: 8px 15px;
+            margin-right: 5px;
+        }
+        .btn-edit:hover {
+            background-color: #27ae60;
+        }
+        .btn-delete {
+            background-color: #e74c3c; /* Vermelho */
+            color: white;
+            padding: 8px 15px;
+        }
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+        .btn-cancel {
+            background-color: #ccc;
+            color: #333;
+        }
+        .btn-cancel:hover {
+            background-color: #bbb;
+        }
+
+        /* Estilos da Tabela */
+        .data-table-container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow-x: auto; /* Para tabelas responsivas */
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .data-table th, .data-table td {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .data-table th {
+            background-color: #f8f8f8;
+            color: #555;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .data-table tbody tr:hover {
+            background-color: #fdfdfd;
+        }
+        .data-table .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            vertical-align: middle;
+            margin-right: 10px;
+            border: 1px solid #eee;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: capitalize;
+            text-align: center;
+        }
+        .status-active {
+            background-color: #e6ffe6;
+            color: #28a745;
+        }
+        .status-inactive {
+            background-color: #ffe6e6;
+            color: #dc3545;
+        }
+        .status-pending {
+            background-color: #fffbe6;
+            color: #ffc107;
+        }
+
+        /* Modal Styling */
+        .modal {
+            display: none; /* Escondido por padrão */
+            position: fixed; /* Fica no lugar */
+            z-index: 1000; /* Fica por cima de tudo */
+            left: 0;
+            top: 0;
+            width: 100%; /* Largura total */
+            height: 100%; /* Altura total */
+            overflow: auto; /* Habilita scroll se necessário */
+            background-color: rgba(0,0,0,0.5); /* Fundo escuro com opacidade */
+            justify-content: center; /* Centraliza horizontalmente */
+            align-items: center; /* Centraliza verticalmente */
+        }
+        .modal-content {
+            background-color: #fefefe;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            font-size: 1.8em;
+        }
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .close-button:hover,
+        .close-button:focus {
