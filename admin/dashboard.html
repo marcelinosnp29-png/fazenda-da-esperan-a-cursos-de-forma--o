@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin | Fazenda da Esperança Cursos</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* Variáveis CSS */
+        :root {
+            --primary-color: #2563eb; /* Blue-600 */
+            --bg-color: #0f172a; /* Slate-900 */
+            --sidebar-bg: #1e293b; /* Slate-800 */
+            --card-bg: #1e293b; /* Slate-800 */
+            --text-color: #e2e8f0; /* Slate-200 */
+            --text-light: #94a3b8; /* Slate-400 */
+            --border-color: #334155; /* Slate-700 */
+            --hover-bg: #334155; /* Slate-700 */
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --sidebar-width: 220px;
+        }
+
+        /* Reset e Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Preferência por Inter, ou fallback genérico */
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Layout Principal */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            left: 0;
+            top: 0;
+            border-right: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(0);
+        }
+
+        #sidebar.hidden {
+            transform: translateX(-100%);
+        }
+
+        #main-content {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        #main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Logo */
+        .sidebar-logo {
+            padding: 0 8px 24px 8px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        /* Navegação da Sidebar */
+        .sidebar-nav ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar-nav a svg {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Botão Sair */
+        .sidebar-logout {
+            margin-top: auto; /* Empurra para o final da sidebar */
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .sidebar-logout button {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: transparent;
+            color: var(--text-light);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar-logout button:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+        }
+
+        .sidebar-logout button svg {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Header da Área Principal */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .main-header h1 {
+            font-size: 2rem;
+            color: var(--text-color);
+        }
+
+        .main-header .toggle-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none; /* Esconder por padrão, mostrar em mobile */
+        }
+
+        /* Cards de Métricas */
+        .metrics-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card .icon {
+            color: var(--primary-color);
+            margin-bottom: 16px;
+        }
+
+        .metric-card .icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .metric-card .value {
+            font-size: 2.25rem; /* text-4xl */
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .metric-card .label {
+            font-size: 1rem;
+            color: var(--text-light);
+        }
+
+        /* Gráfico */
+        .chart-container {
+            background-color: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            margin-bottom: 32px;
+            min-height: 300px; /* Garante altura mínima para o gráfico */
+        }
+
+        /* Tabela de Leads */
+        .leads-table-container {
+            background-color: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .leads-table-container h2 {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            margin-bottom: 24px;
+        }
+
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .leads-table th,
+        .leads-table td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leads-table th {
+            color: var(--text-light);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .leads-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .leads-table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .leads-table .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .leads-table .status.novo {
+            background-color: #fcd34d; /* Amber-300 */
+            color: #78350f; /* Amber-900 */
+        }
+
+        .leads-table .status.contatado {
+            background-color: #93c5fd; /* Blue-300 */
+            color: #1e40af; /* Blue-800 */
+        }
+
+        .leads-table .status.convertido {
+            background-color: #a7f3d0; /* Emerald-200 */
+            color: #065f46; /* Emerald-800 */
+        }
+
+        .leads-table .status.interessado {
+            background-color: #bfdbfe; /* Blue-200 */
+            color: #1e40af; /* Blue-800 */
+        }
+        
+        .leads-table .status.desinteressado {
+            background-color: #fecaca; /* Red-200 */
+            color: #b91c1c; /* Red-800 */
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            #main-content {
+                padding: 16px;
+            }
+            .metrics-cards {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                transform: translateX(-100%);
+                width: 200px;
+            }
+            #sidebar.visible {
+                transform: translateX(0);
+            }
+            #main-content {
+                margin-left: 0;
+            }
+            .main-header .toggle-sidebar {
+                display: block;
+            }
+            .main-header {
+                justify-content: flex-start;
+                gap: 16px;
+            }
+            .main-header h1 {
+                font-size: 1.75rem;
+            }
+            .metrics-cards {
+                grid-template-columns: 1fr;
+            }
+            .leads-table-container {
+                overflow-x: auto; /* Permite scroll horizontal na tabela */
+            }
+            .leads-table {
+                min-width: 600px; /* Garante largura mínima para tabela em mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside id="sidebar">
+        <div class="sidebar-logo">
+            Fazenda da Esperança
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="#" class="active">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125l7.246-7.246a.75.75 0 011.06 0l7.246 7.246m-10.002 0l2.493 2.493a.75.75 0 001.06 0l2.493-2.493m-10.002 0V17.25c0 .414.336.75.75.75h2.25a.75.75 0 00.75-.75V15.75m3.75 0v1.5c0 .414.336.75.75.75h2.25a.75.75 0 00.75-.75V15.75m3.75 0V17.25c0 .414.336.75.75.75h2.25a.75.75 0 00.75-.75V15.75" />
+                        </svg>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a8.954 8.954 0 00-6-2.25c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0118 18.75c.296 0 .591.006.886.018v-1.5c-.295-.012-.59-.018-.886-.018a
